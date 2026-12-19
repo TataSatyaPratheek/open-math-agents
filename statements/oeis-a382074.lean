@@ -4,19 +4,22 @@ import Mathlib
 # A382074: a(n) is the number of solutions to phi(x) + phi(n-x) = phi(n) where 1 <= x <= floor(n/2).
 
 Source: https://oeis.org/A382074 (and https://oeis.org/A065381)
-Credit: @agchua
+Credit: @agchua (original formalization)
 
-Comment of A382074 (entry by Felix Huber, Mar 22 2025), stated here literally, all of it:
-  a(2*i) = 0 is not true for every positive odd i. For example, a(2*3) = 1. It is conjectured
-  that a(2*A065381(n)) = 0 for n > 1. However, there are positive odd numbers i not in A065381
-  and for which a(2*i) = 0. For example, a(2*529) = a(2*1155) = 0.
-The same conjecture is the formula line: Conjecture: a(2*A065381(n)) = 0 for n > 1.
-A382074 has offset 1; phi is Euler's totient function, Nat.totient. A065381 (offset 1) is the
-sequence of primes not of the form p + 2^k, p prime and k >= 0 (its name line): 2, 127, 149, ...
-Computed (not part of the statement): the listed terms agree with this definition; a(6) = 0
-(phi(1) + phi(5) = 5, phi(2) + phi(4) = 3, phi(3) + phi(3) = 4, phi(6) = 2), so the printed
-example a(2*3) = 1 does not hold, and the first odd i with a(2*i) > 0 is i = 5 (a(10) = 1);
-the conjecture also fails at the term 3697 of A065381, since a(7394) = 1 (x = 959).
+A382074 (Felix Huber, Mar 22 2025, offset 1) records one conjecture, in its formula section and
+again in a comment:
+  Conjecture: a(2*A065381(n)) = 0 for n > 1.
+A065381 (offset 1) is the sequence of primes not of the form p + 2^k with p prime and k >= 0
+(2, 127, 149, 251, ...); phi is Euler's totient function, `Nat.totient`.
+
+Correction. The earlier statement conjoined the conjecture with every sentence of the comment
+around it, including the printed example `a(2*3) = 1`, which is false (a(6) = 0: phi(1) + phi(5)
+= 5, phi(2) + phi(4) = 3, phi(3) + phi(3) = 4, phi(6) = 2). Its negation was therefore trivial and
+said nothing about the conjecture. The open-review entry of 2026-11-28 ("Second review") flagged
+this: "The statement keeps a false typo conjunct (a(2*3)=1) so its negation is trivial ...
+restating the target as 'not forall n>1, a(2*A065381(n))=0' would make it a correct routine
+disproof". The statement below is exactly the entry's conjecture, with the offsets of both
+sequences as printed (n > 1 excludes only A065381(1) = 2).
 -/
 
 namespace OMA.S_oeis_a382074
@@ -32,15 +35,8 @@ def IsA065381 (p : ℕ) : Prop := p.Prime ∧ ∀ q k : ℕ, q.Prime → p ≠ q
 /-- A065381(n), offset 1: the n-th prime not of the form q + 2^k (q prime, k ≥ 0). -/
 noncomputable def A065381 (n : ℕ) : ℕ := Nat.nth IsA065381 (n - 1)
 
-/-- The comment as printed: a(2i) = 0 fails for some positive odd i; a(2*3) = 1;
-the conjecture a(2*A065381(n)) = 0 for n > 1; some positive odd i not in A065381 has
-a(2i) = 0; and a(2*529) = a(2*1155) = 0. -/
-theorem main :
-    (¬ ∀ i : ℕ, 0 < i → Odd i → a (2 * i) = 0) ∧
-    a (2 * 3) = 1 ∧
-    (∀ n : ℕ, 1 < n → a (2 * A065381 n) = 0) ∧
-    (∃ i : ℕ, 0 < i ∧ Odd i ∧ (∀ n : ℕ, 1 ≤ n → A065381 n ≠ i) ∧ a (2 * i) = 0) ∧
-    a (2 * 529) = 0 ∧ a (2 * 1155) = 0 := by
+/-- The conjecture of A382074: a(2*A065381(n)) = 0 for every n > 1. -/
+theorem main : ∀ n : ℕ, 1 < n → a (2 * A065381 n) = 0 := by
   sorry
 
 end OMA.S_oeis_a382074
